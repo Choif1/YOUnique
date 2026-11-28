@@ -10,7 +10,7 @@ def image_generate(url, request):
     response = client.responses.create(
         model="gpt-4o",
         instructions=" Draw as human only when explicitly stated to be human. Never draw as human if is not",
-        input=f"Generate an image of {prompt_generate(client, url, request)}.",
+        input=f"Generate an 512x512 image of {prompt_generate(client, url, request)}.",
         tools=[{"type": "image_generation", "model": "gpt-image-2.6-flare"}],
     )
 
@@ -20,14 +20,14 @@ def image_generate(url, request):
         if output.type == "image_generation_call"
     ]
 
+    # Save the image to a file
+    if image_data:
+        image_base64 = image_data[0]
+        with open("profile.png", "wb") as f:
+            f.write(base64.b64decode(image_base64))
+
     if image_data:
         image_base64 = image_data[0]
         image_bytes = base64.b64decode(image_base64)
 
         return image_bytes
-
-    # Save the image to a file
-    # if image_data:
-    #     image_base64 = image_data[0]
-    #     with open("profile.png", "wb") as f:
-    #         f.write(base64.b64decode(image_base64))

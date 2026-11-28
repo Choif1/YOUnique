@@ -1,3 +1,5 @@
 *.zshrc
 /.vscode
 /__pycache__
+/models
+/sdxl
