@@ -31,3 +31,5 @@ def image_generate(url, request):
         image_bytes = base64.b64decode(image_base64)
 
         return image_bytes
+
+image_generate("https://cdn.discordapp.com/attachments/1422060461809209364/1574934008402288731/72AA3B7F-EF8B-47EE-9585-D526A2523058.jpg?ex=6b0d61d8&is=6b0c1058&hm=06f48689c336d5a27c395e38b984cff0029ecf1a4d7a5c82ebd35f1ab05d3f3f&", "looking at viewer")
