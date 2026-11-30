@@ -1,35 +1,46 @@
+import torch
 from openai import OpenAI
-import base64
+from diffusers import StableDiffusionXLPipeline
 from prompt import prompt_generate
+from io import BytesIO
 
 client = OpenAI()
 
+pipe = StableDiffusionXLPipeline.from_pretrained(
+    "./sdxl",
+    torch_dtype=torch.float16,
+    # variant="fp16",
+    use_safetensors=True
+).to("cuda")
+
+pipe.load_lora_weights(
+    "./models",
+    weight_name = "younistyle_v7.safetensors"
+)
+
 def image_generate(url, request):
-    global client
-    
-    response = client.responses.create(
-        model="gpt-4o",
-        instructions=" Draw as human only when explicitly stated to be human. Never draw as human if is not",
-        input=f"Generate an 512x512 image of {prompt_generate(client, url, request)}.",
-        tools=[{"type": "image_generation", "model": "gpt-image-2.6-flare"}],
-    )
+    result = pipe(
+        prompt=(
+            "youniquestyle, "
+            f"{prompt_generate(client, url, request)}"
+            "bold clean black outlines, consistent line thickness, "
+            "flat solid colors, minimal shading, "
+        ),
+        # negative_prompt=(
+        #     "highly detailed, intricate details, "
+        #     "complex hair strands, detailed clothing folds, "
+        #     "complex patterns, realistic rendering, "
+        #     "thin sketchy lines, painterly texture"
+        # ),
+        guidance_scale=7.5,
+        num_inference_steps=30
+    ).images[0]
 
-    image_data = [
-        output.result
-        for output in response.output
-        if output.type == "image_generation_call"
-    ]
+    # 이미지 저장
+    # result.save("output.png")
 
-    # Save the image to a file
-    if image_data:
-        image_base64 = image_data[0]
-        with open("profile.png", "wb") as f:
-            f.write(base64.b64decode(image_base64))
+    image_buffer = BytesIO()
+    result.save(image_buffer, format="PNG")
+    image_buffer.seek(0)
 
-    if image_data:
-        image_base64 = image_data[0]
-        image_bytes = base64.b64decode(image_base64)
-
-        return image_bytes
-
-image_generate("https://cdn.discordapp.com/attachments/1422060461809209364/1574934008402288731/72AA3B7F-EF8B-47EE-9585-D526A2523058.jpg?ex=6b0d61d8&is=6b0c1058&hm=06f48689c336d5a27c395e38b984cff0029ecf1a4d7a5c82ebd35f1ab05d3f3f&", "looking at viewer")
+    return image_buffer
