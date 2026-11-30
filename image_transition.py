@@ -41,4 +41,4 @@ def image_transition(image):
 
     # return image_buffer
 
-image_transition(Image.open("./profile.png"))
+# image_transition(Image.open("./profile.png"))
