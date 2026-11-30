@@ -1,1 +1,7 @@
 *.zshrc
+/.vscode
+/__pycache__
+/models
+/sdxl
+/venv
+/kohya_ss
