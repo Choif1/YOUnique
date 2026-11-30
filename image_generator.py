@@ -9,22 +9,24 @@ client = OpenAI()
 pipe = StableDiffusionXLPipeline.from_pretrained(
     "./sdxl",
     torch_dtype=torch.float16,
-    # variant="fp16",
-    use_safetensors=True
-).to("cuda")
+    use_safetensors=True,
+)
+pipe = pipe.to("cuda")
 
 pipe.load_lora_weights(
     "./models",
-    weight_name = "younistyle_v7.safetensors"
+    weight_name="younistyle_v7.safetensors",
+    adapter_name="younique",
 )
+
 
 def image_generate(url, request):
     result = pipe(
         prompt=(
             "youniquestyle, "
-            f"{prompt_generate(client, url, request)}"
+            f"{prompt_generate(client, url, request)}, "
             "bold clean black outlines, consistent line thickness, "
-            "flat solid colors, minimal shading, "
+            "flat solid colors, minimal shading"
         ),
         # negative_prompt=(
         #     "highly detailed, intricate details, "
@@ -33,14 +35,13 @@ def image_generate(url, request):
         #     "thin sketchy lines, painterly texture"
         # ),
         guidance_scale=7.5,
-        num_inference_steps=30
+        num_inference_steps=30,
     ).images[0]
-
-    # 이미지 저장
-    # result.save("output.png")
 
     image_buffer = BytesIO()
     result.save(image_buffer, format="PNG")
     image_buffer.seek(0)
+
+    # result.save("output.png")
 
     return image_buffer

@@ -5,3 +5,5 @@
 /sdxl
 /venv
 /kohya_ss
+.env
+_backup*/
